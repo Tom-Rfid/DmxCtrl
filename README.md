@@ -62,9 +62,15 @@ dimmers.
 
 ## Download and run
 
-1. Build the portable exe with `publish.cmd` (see below), or use a `DmxController.exe`
-   someone built for you. It is a single 52 MB file with .NET included: **nothing to install**. If SmartScreen
-   warns, click *More info* > *Run anyway*.
+1. Download the latest version from the
+   **[Releases page](https://github.com/Tom-Rfid/DmxCtrl/releases/latest)**:
+   - `DmxController-<version>-setup.exe`: installer (Start menu, uninstaller, no
+     administrator rights needed);
+   - or `DmxController-<version>-win-x64-portable.zip`: unzip anywhere and run
+     `DmxController.exe`, **nothing to install**.
+
+   .NET is included in both. The files are not signed: if SmartScreen warns, click
+   *More info* > *Run anyway*.
 2. Pair the Bluetooth box in Windows (Settings > Bluetooth, device `RY-…`).
 3. Start DmxController, pick the box's **outgoing** COM port ("JL_SPP") in the
    connection bar, then **Connect**.
@@ -127,8 +133,13 @@ dotnet test Tests/DmxController.Tests.csproj
 dotnet run --project App
 ```
 
-Portable exe: run `publish.cmd`. It produces `publish\win-x64\DmxController.exe`
+Portable exe on your PC: run `publish.cmd`. It produces `publish\win-x64\DmxController.exe`
 (single file, .NET included) with `README.txt` and the `Examples` folder next to it.
+
+**Publishing a release:** push a tag (`git tag v2.0.1` then `git push origin v2.0.1`).
+The [Release workflow](.github/workflows/release.yml) builds and tests on a Windows runner, then
+attaches the installer (Inno Setup, [installer/DmxController.iss](installer/DmxController.iss))
+and the portable zip to a new GitHub release.
 
 ### Code layout
 

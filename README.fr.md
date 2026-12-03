@@ -63,10 +63,15 @@ dimmers communs ou séparés.
 
 ## Télécharger et lancer
 
-1. Générer l'exe portable avec `publish.cmd` (voir plus bas), ou utiliser un
-   `DmxController.exe` déjà généré. C'est un seul fichier de 52 Mo, .NET compris :
-   **rien à installer**. Si SmartScreen avertit : *Informations complémentaires* >
-   *Exécuter quand même*.
+1. Télécharger la dernière version sur la
+   **[page des releases](https://github.com/Tom-Rfid/DmxCtrl/releases/latest)** :
+   - `DmxController-<version>-setup.exe` : installateur (menu Démarrer,
+     désinstallation, sans droits administrateur) ;
+   - ou `DmxController-<version>-win-x64-portable.zip` : à décompresser où l'on veut,
+     puis lancer `DmxController.exe`, **rien à installer**.
+
+   .NET est inclus dans les deux. Les fichiers ne sont pas signés : si SmartScreen
+   avertit, *Informations complémentaires* > *Exécuter quand même*.
 2. Appairer le boîtier Bluetooth dans Windows (Paramètres > Bluetooth, appareil `RY-…`).
 3. Lancer DmxController, choisir le port COM **sortant** du boîtier (« JL_SPP ») dans
    la barre de connexion, puis **Connecter**.
@@ -132,8 +137,13 @@ dotnet test Tests/DmxController.Tests.csproj
 dotnet run --project App
 ```
 
-Exe portable : lancer `publish.cmd`. Il produit `publish\win-x64\DmxController.exe`
+Exe portable sur votre PC : lancer `publish.cmd`. Il produit `publish\win-x64\DmxController.exe`
 (un seul fichier, .NET compris) avec à côté le `README.txt` et le dossier `Examples`.
+
+**Publier une release :** pousser un tag (`git tag v2.0.1` puis `git push origin v2.0.1`).
+Le [workflow Release](.github/workflows/release.yml) compile et teste sur un serveur Windows
+de GitHub, puis joint l'installateur (Inno Setup, [installer/DmxController.iss](installer/DmxController.iss))
+et le zip portable à une nouvelle release GitHub.
 
 ### Organisation du code
 

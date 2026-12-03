@@ -1,0 +1,83 @@
+# Builds DmxController on a Windows runner and publishes a GitHub release with:
+#   - DmxController-<version>-setup.exe           installer (Start menu, uninstaller)
+#   - DmxController-<version>-win-x64-portable.zip single exe + Examples, nothing to install
+# Triggered by pushing a tag "vX.Y.Z" (git tag v2.0.1 && git push origin v2.0.1),
+# or by hand from the Actions tab (Run workflow, give the version).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, without the "v" (e.g. 2.0.1)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Version
+        id: v
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") { $tag = "v${{ inputs.version }}" }
+          else { $tag = "${{ github.ref_name }}" }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$($tag.TrimStart('v'))" >> $env:GITHUB_OUTPUT
+
+      - name: Tests
+        run: dotnet test Tests/DmxController.Tests.csproj -c Release
+
+      - name: Publish the single-file exe
+        run: >
+          dotnet publish App/DmxController.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none
+          -p:Version=${{ steps.v.outputs.version }} -o publish/win-x64
+
+      - name: Portable zip
+        shell: pwsh
+        run: |
+          $d = "publish/win-x64"
+          New-Item -ItemType Directory -Force "$d/Examples" | Out-Null
+          Copy-Item examples/*.json "$d/Examples/"
+          Copy-Item examples/README.txt "$d/README.txt"
+          Copy-Item LICENSE "$d/LICENSE.txt"
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path "$d/*" -DestinationPath "dist/DmxController-${{ steps.v.outputs.version }}-win-x64-portable.zip"
+
+      - name: Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=${{ steps.v.outputs.version }}" installer/DmxController.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ steps.v.outputs.tag }}"
+          $version = "${{ steps.v.outputs.version }}"
+          (Get-Content .github/release-notes.md -Raw).Replace('{VERSION}', $version) | Set-Content notes.md
+          $files = Get-ChildItem dist | ForEach-Object { $_.FullName }
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @files --clobber
+          } else {
+            gh release create $tag @files --target "${{ github.sha }}" --title "DmxController $version" --notes-file notes.md
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
