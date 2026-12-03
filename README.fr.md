@@ -140,10 +140,12 @@ dotnet run --project App
 Exe portable sur votre PC : lancer `publish.cmd`. Il produit `publish\win-x64\DmxController.exe`
 (un seul fichier, .NET compris) avec à côté le `README.txt` et le dossier `Examples`.
 
-**Publier une release :** pousser un tag (`git tag v2.0.1` puis `git push origin v2.0.1`).
-Le [workflow Release](.github/workflows/release.yml) compile et teste sur un serveur Windows
-de GitHub, puis joint l'installateur (Inno Setup, [installer/DmxController.iss](installer/DmxController.iss))
-et le zip portable à une nouvelle release GitHub.
+**Publier une release :** `.\release.ps1 2.0.1` (ou `release.cmd 2.0.1`) sur un `main` à
+jour pousse le tag `v2.0.1` ; le [workflow Release](.github/workflows/release.yml) compile et
+teste alors sur un serveur Windows de GitHub, puis joint l'installateur (Inno Setup,
+[installer/DmxController.iss](installer/DmxController.iss)) et le zip portable à une nouvelle
+release GitHub. `.\release.ps1 2.0.1 -Local [-Upload]` fait la même chose sur votre PC.
+Guide complet : [docs/RELEASE.md](docs/RELEASE.md).
 
 ### Organisation du code
 
