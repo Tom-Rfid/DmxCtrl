@@ -44,6 +44,13 @@ voir `PROTOCOLE.md`.
   et de profils. Compile sans avertissement, 24 tests OK, lancement + fermeture OK.
   **Pas encore testée en vrai avec le boîtier** (seule la v1 l'a été).
 
+## Publier une version
+
+Release GitHub (installateur Inno Setup + zip portable) : voir **`docs/RELEASE.md`**,
+dont la section « Pour Claude » (ce que le proxy de la session cloud bloque : push de tag,
+lecture d'Actions, NuGet). Script : `release.ps1` / `release.cmd`. Dernière release : v2.0.0
+(2026-12-03, testée par Thomas : installateur et portable OK).
+
 ## Commandes
 
 ```
